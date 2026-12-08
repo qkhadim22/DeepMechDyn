@@ -19,11 +19,12 @@ if u > param.valve(1).u0
     Q_A = ((u -  param.valve(1).u0)/(1 -  param.valve(1).u0))*param.valve(1).Q0;
     Kv = ((u -  param.valve(1).u0)/(1 -  param.valve(1).u0))*param.valve(1).Kv0;
     
+    % Outlet B -> T: laminar below p_tr, turbulent above, continuous at |dp| = p_tr
     dp   = p_h2 - param.p_t;
     p_tr = 5e5;                                   % transition pressure [Pa]
-    Cv   =param.Kv ;
+    Cv   = Kv/sqrt(p_tr);                         % laminar coefficient [m^3/(s Pa)], scales with opening like Kv
     if abs(dp) <= p_tr
-        Q_B = Cv*dp;                   % laminar: linear, same value as turbulent at |dp| = p_tr
+        Q_B = Cv*dp;                              % laminar: linear in dp
     else
         Q_B = Kv*sqrt(abs(dp))*sign(dp);          % turbulent
     end
@@ -40,18 +41,20 @@ else
     %        Kv = (abs(u) - u0)/(1 - u0)*Kv0;
     %        Qin_ALT = -Kv*(pAMeasured*1e5)^0.5;
 
-    dp   = p_h2 - param.p_t;
-    p_tr = 7e5;                                   % transition pressure [Pa]
-    kv0  = (abs(u) -  param.valve(1).u0)/(1 -  param.valve(1).u0); 
-    Cv   = param.Kv;
-    if abs(dp) <= p_tr
-        Q_B = Cv*dp;                   % laminar: linear, same value as turbulent at |dp| = p_tr
-    else
-        Q_B = -kv0*param.valve(1).Q1;
-    end
+    % Inlet P -> B: pressure compensated (as in the proposed model)
+    kv0  = (abs(u) -  param.valve(1).u0)/(1 -  param.valve(1).u0);
+    Q_B  = -kv0*param.valve(1).Q1;
 
-    Kv = (abs(u) -  param.valve(1).u0)/(1 -  param.valve(1).u0)*param.valve(1).Kv1;
-    Q_A = -Kv*sqrt(abs(p_h1-param.p_t))*sign(p_h1-param.p_t);
+    % Outlet A -> T: laminar below p_tr, turbulent above, continuous at |dp| = p_tr
+    Kv   = kv0*param.valve(1).Kv1;
+    dp   = p_h1 - param.p_t;
+    p_tr = 5e5;                                   % transition pressure [Pa] (same as extension; was 7e5)
+    Cv   = Kv/sqrt(p_tr);                         % laminar coefficient [m^3/(s Pa)]
+    if abs(dp) <= p_tr
+        Q_A = -Cv*dp;                             % laminar: linear in dp
+    else
+        Q_A = -Kv*sqrt(abs(dp))*sign(dp);         % turbulent
+    end
 
     Q_p = Q_B;
 end

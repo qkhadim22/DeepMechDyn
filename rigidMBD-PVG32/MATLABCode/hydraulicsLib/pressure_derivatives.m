@@ -3,8 +3,8 @@ function [pA_dot,pB_dot,Be_h1,Be_h2,u] = pressure_derivatives(t,param, s,ds,pA,p
 switch param.valve_models
     case 'PVG32_flow_assymetricDB'
         [Q_A,Q_B,~, u] = PVG32_flow_assymetricDB(param, U,pA,pB) ;
-    case 'PVG32_old'
-        [Q_A,Q_B,~] = PVG32_old(param, U,pA,pB) ;
+    case 'PVG32_nominal'
+        [Q_A,Q_B,~] = PVG32_nominal(param, U,pA,pB) ;
         u           = U; 
     otherwise
         [Q_A,Q_B,~] = PVG32_laminar(param, U,pA,pB) ;

@@ -16,7 +16,7 @@ expData     = importdata(expDataPath);
 
 Ts          = 1e-3;
 tEnd        = 40  ;
-[param]     = Get_parameters_Patu("Standard");
+[param]     = Get_parameters_Patu("Standard", loadCase);
 simData     = containers.Map();
 modelNames  = strings(0);
 

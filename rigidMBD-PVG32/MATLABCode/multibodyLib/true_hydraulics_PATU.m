@@ -1,6 +1,5 @@
-function [simData] = true_hydraulics_PATU(data, tEnd,param, loadCase)
+function [simData] = true_hydraulics_PATU(Ts, data, tEnd,param, loadCase)
     
-    Ts                              = 1e-3;   
     tspan                           = 0:Ts:tEnd;                  
     N                               = length(tspan);             
 
@@ -21,9 +20,11 @@ function [simData] = true_hydraulics_PATU(data, tEnd,param, loadCase)
    x(:,1)                       = Static_pressures_PATU(param.z2_0, data, param, loadCase);
 
         Z(:,1)         = [data(2,1);data(3,1);0;0;0;0;0;0;0;0;0;0;0;0];
-        U1             = data(11,1:N); 
-        U2             = data(12,1:N); 
-        p_P            = data(13,1:N);
+        Ts_data        = 1e-3;                                  % sampling time of the measurements
+        t_data         = (0:size(data,2)-1)*Ts_data;
+        U1             = interp1(t_data, data(11,:), tspan);    % inputs on the simulation time grid
+        U2             = interp1(t_data, data(12,:), tspan);
+        p_P            = interp1(t_data, data(13,:), tspan);
 
 z_dep_prev = param.z_dep0;         % warm start for the position problem (updated in eom)
 T          = Path_matrix_Patu(param);  % constant path matrix, built once
@@ -137,9 +138,12 @@ Z(13)     = u1;
 Z(14)     = u2;
 end
 
-simData.Time         = tspan;
-simData.states       = x;
-simData.Hycyls       = Z;
-simData.states(2,:) = x(2,:) + (z2_meas - param.z2_0);     % shift to inclinometer reference
+x(2,:)               = x(2,:) + (z2_meas - param.z2_0);    % shift to inclinometer reference
+
+% Output on the measurement grid (1e-3 s), so plotting and NRMSE work for any Ts
+iOut                 = 1:round(Ts_data/Ts):N;
+simData.Time         = tspan(iOut);
+simData.states       = x(:,iOut);
+simData.Hycyls       = Z(:,iOut);
 
 end

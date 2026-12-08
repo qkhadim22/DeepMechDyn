@@ -2,6 +2,8 @@ function [plots] = func_plot(simData, modelNames, expData, plots, colors, tspan,
 % ---- global figure defaults ----
 set(groot, 'defaultAxesTickLabelInterpreter','latex');
 set(groot, 'defaultLegendInterpreter','latex');
+nrmse = @(sim, ex) 100*sqrt(mean((sim(:)-ex(:)).^2)) / (max(ex)-min(ex));   % NRMSE in %
+plots.nrmse = zeros(numel(plots.names), numel(modelNames));                   % rows: plots.names, cols: modelNames
 for varIdx = 1:length(plots.names)
     figure('Units','centimeters','Position',[2 2 14 8],'Color','w');
     hold on
@@ -56,6 +58,7 @@ case  {"z1", "dotz1"}
                  writetable(T, csvFileName, 'Delimiter',',');
                  hold on
                  hExp= plot(x_data, expData(varIdx,nStart:nSteps),'Color','k','LineWidth',2);
+                 plots.nrmse(varIdx,k) = nrmse(y_data, expData(varIdx,nStart:nSteps));
                  legendHandles(end+1) = hExp;
                  legendLabels(end+1)  = "Experimental";
 case  { "z2", "dotz2"}
@@ -70,15 +73,16 @@ case  { "z2", "dotz2"}
                  writetable(T, csvFileName, 'Delimiter',',');
                  hold on
                  hExp= plot(x_data, expData(varIdx,nStart:nSteps),'Color','k','LineWidth',2);
+                 plots.nrmse(varIdx,k) = nrmse(y_data, expData(varIdx,nStart:nSteps));
                  legendHandles(end+1) = hExp;
                  legendLabels(end+1)  = "Experimental";
 case  {"p1" "p2" "p3" "p4"}
+                 x_data   = tspan;
             if k == 1                                   % write experimental data once, not per model
                 Texp = table(x_data(:), expData(varIdx,nStart:nSteps).', 'VariableNames', {'x','y'});
                 csvExp = fullfile(figDir, plots.names(varIdx) + "_experimental_" + mode + ".csv");
                 writetable(Texp, csvExp, 'Delimiter',',');
             end
-                 x_data   = tspan;
                  y_data    = (simData(modelNames(k)).states(varIdx,nStart:nSteps));
                  h       =  plot(x_data, y_data,'Color',colors(k,:),'LineWidth',2);
                  legendHandles(end+1) = h;
@@ -88,6 +92,7 @@ case  {"p1" "p2" "p3" "p4"}
                  writetable(T, csvFileName, 'Delimiter',',');
                  hold on
                  hExp= plot(x_data, expData(varIdx,nStart:nSteps),'Color','k','LineWidth',2);
+                 plots.nrmse(varIdx,k) = nrmse(y_data, expData(varIdx,nStart:nSteps));
                  legendHandles(end+1) = hExp;
                  legendLabels(end+1)  = "Experimental";
 case  {"s1" "s2"}
@@ -101,6 +106,7 @@ case  {"s1" "s2"}
                     writetable(T, csvFileName, 'Delimiter',',');
                     hold on
                     hExp= plot(x_data, 1000*expData(varIdx,nStart:nSteps),'Color','k','LineWidth',2);
+                    plots.nrmse(varIdx,k) = nrmse(y_data, 1000*expData(varIdx,nStart:nSteps));
                     legendHandles(end+1) = hExp;
                     legendLabels(end+1)  = "Experimental";
 otherwise

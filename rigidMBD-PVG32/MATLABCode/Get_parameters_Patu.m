@@ -1,5 +1,6 @@
-function [param] = Get_parameters_Patu(BeCase)
+function [param] = Get_parameters_Patu(BeCase, loadCase)
 if nargin < 1, BeCase = "Standard"; end          % "Standard" or "Identified" (Table II)
+if nargin < 2, loadCase = "180KG"; end           % "95KG", "180KG", "278KG" (friction of cylinder 1)
 %% Degrees of freedom
 param.g             = 9.8066;
 param.ndof          = 1;
@@ -41,7 +42,6 @@ param.betaMin       = 2;
 param.valve(1).u0   = (0.8)/7;%0.8/7
 param.valve(1).p_ref= 7e5;
 param.valve(1).cl   = 1e-10;
-param.valve(1).U_N  = 5.8;
 param.valve(1).Q0   = 35/6e4;
 param.valve(1).Q1   = 40/6e4;
 param.valve(1).Kv0  = (param.valve(1).Q0) / sqrt(param.valve(1).p_ref);
@@ -50,7 +50,6 @@ param.valve(1).Kv1  = (param.valve(1).Q1) / sqrt(param.valve(1).p_ref);
 param.valve(2).u0   = (0.8)/7;%0.8/7
 param.valve(2).p_ref= 7e5;
 param.valve(2).cl   = 1e-12;
-param.valve(2).U_N  = 5.80;
 param.valve(2).Q0   = 40/6e4;
 param.valve(2).Kv0  = (param.valve(2).Q0) / sqrt(param.valve(2).p_ref);
 Q1                  = 40/6e4;
@@ -63,10 +62,7 @@ param.cyl(1).A_cyl  = (pi/4)*(100e-3)^2;                          % bore 100, dr
 param.cyl(1).A_rod  = param.cyl(1).A_cyl-(pi/4)*(56e-3)^2;       % rod 56                                         
 param.cyl(1).l_rod  = 535e-3;                                    % Rod length, stroke 535
 param.cyl(1).l_cyl  = 820e-3;                                    % Cylinder length, min length: drawing 793–800, your data fits 820 
-param.cyl(1).Fc     =  3.5*1260;  
-param.cyl(1).Fs     =  3.5*1400; 
-param.cyl(1).sig2   =  3.5*1000;  
-param.cyl(1).vs     =  5e-3;  
+% Friction of cylinder 1: see the load-specific friction block below cylinder 2
 param.cyl(1).ld     = 40e-3;
 param.cyl(1).k      = 1e5;
 param.cyl(1).c      = 5e4;
@@ -112,10 +108,46 @@ param.cyl(2).A_cyl  = (pi/4)*(100e-3)^2;                         % Piston side a
 param.cyl(2).A_rod  = param.cyl(2).A_cyl-(pi/4)*(56e-3)^2;       % Piston side area                                         
 param.cyl(2).l_rod  = 780e-3;                                    % Rod length
 param.cyl(2).l_cyl  = 1050e-3;                                    % Cylinder length
-param.cyl(2).Fc     =  210*3;  
-param.cyl(2).Fs     =  350*3; 
-param.cyl(2).sig2   =  330*3;  
-param.cyl(2).vs     =  5.0e-4;  
+%% Friction of cylinders 1 and 2 (Brown-McPhee), load specific
+param.loadCase = loadCase;
+switch loadCase
+    case "180KG"                                                 % tuned
+        param.cyl(1).Fc     =  3.5*1260;
+        param.cyl(1).Fs     =  3.5*1400;
+        param.cyl(1).sig2   =  3.5*1000;
+        param.cyl(1).vs     =  5e-3;
+        param.cyl(2).Fc     =  210*3;
+        param.cyl(2).Fs     =  350*3;
+        param.cyl(2).sig2   =  330*3;
+        param.cyl(2).vs     =  5.0e-4;
+        param.valve(1).U_N  = 5.8;
+        param.valve(2).U_N  = 5.80;
+
+    case "95KG"                                                  % to be tuned (copied from 180KG)
+        param.cyl(1).Fc     =  10;
+        param.cyl(1).Fs     =  15;
+        param.cyl(1).sig2   =  20;
+        param.cyl(1).vs     =  2e-3;
+        param.cyl(2).Fc     =  210*3;
+        param.cyl(2).Fs     =  350*3;
+        param.cyl(2).sig2   =  330*3;
+        param.cyl(2).vs     =  5.0e-4;
+        param.valve(1).U_N  = 5.745;
+        param.valve(2).U_N  = 5.8;
+    case "278KG"                                                 % to be tuned (copied from 180KG)
+        param.cyl(1).Fc     =  1260;
+        param.cyl(1).Fs     =  1400;
+        param.cyl(1).sig2   =  1000;
+        param.cyl(1).vs     =  2e-3;
+        param.cyl(2).Fc     =  210;
+        param.cyl(2).Fs     =  350;
+        param.cyl(2).sig2   =  330;
+        param.cyl(2).vs     =  5.0e-4;
+        param.valve(1).U_N  = 5.8;
+        param.valve(2).U_N  = 5.80;
+    otherwise
+        error('Unknown loadCase: use "95KG", "180KG" or "278KG"');
+end
 param.cyl(2).ld     = 200e-3;
 param.cyl(2).k      = 10e6;
 param.cyl(2).c      = 5e3;
@@ -129,12 +161,15 @@ param.p_P           = 92e5;
 %% Valve parameters
 
 % param.valve_models  = ["PVG32_old"   "PVG32_flow_basic" "PVG32_flow_assymetricDB"];
-% param.BulkModulus       = ["Nominal" "Nykanen" "Ruan" "Wylie" "Pressures"];
+ param.BulkModulus       = [ "Nykanen" "Ruan" "Wylie" "Pressures"];
 
-param.valve_models  = ["PVG32_flow_assymetricDB"];
-param.BulkModulus       = [  "Wylie" ];
+
+%param.valve_models  = ["Laminar_flow"];
+%param.BulkModulus       = [  "Wylie" ];
 % param.BulkModulus       = ["Pressures" ];
-%param.valve_models  = ["PVG32_old"];
+param.valve_models  = ["PVG32_flow_assymetricDB"];
+
+%param.valve_models  = ["PVG32_nominal"];
 
 
 param.V_nom         = 7.5;
@@ -158,6 +193,8 @@ param.Cv_PtoB       = param.Q_nomB / ((param.V_nom-5.6) * sqrt(param.p_ref));
 % param.Cv_PtoB  =param.Cv_PtoA  ;
 param.Cv_BtoT       = Q_B             / ((4.4 - 2.5)       * sqrt(p_B));
 param.Cv_AtoT       = Q_A             / ((param.V_nom-5.6) * sqrt(p_A));
+% Table I values (40, 135 L/min/sqrt(bar), Delta p_C = 7 bar, normalized spool) were tested
+% on 2026-12-03: the simulation diverged (singular constraint matrix), so not used.
 
 param.Cl_1          = 2/60000;
 param.ClH           = 1/100;
