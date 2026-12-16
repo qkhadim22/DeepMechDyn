@@ -50,6 +50,9 @@ AbaqusMesh/
 # Paper figures (large; unpublished paper under review)
 rigidMBD-PVG32/figures/
 
+# Old crane code, raw measurements and documents (kept locally)
+rigidMBD-PVG32/MATLABCode/
+
 # Private HPC details (CSC username, project number) and scratch files
 *.slurm
 run_job_at_HPC.txt

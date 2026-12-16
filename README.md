@@ -28,7 +28,7 @@ DeepMechDyn couples the mechanics of hydraulic actuators, valves and machine com
    ```matlab
    addpath(genpath('modules'));
    ```
-3. Run a tutorial, e.g. `tutorials/tutorial_hydraulic_cylinder_lifting_mass.m`, or the crane model `rigidMBD-PVG32/MATLABCode/run_PATU_model.m`.
+3. Run a tutorial, e.g. `tutorials/tutorial_hydraulic_cylinder_lifting_mass.m`, or the crane model `rigidMBD-PVG32/run_PATU_model.m`.
 
 ### Python
 1. Python 3.10 or newer.
