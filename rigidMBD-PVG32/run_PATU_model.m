@@ -17,8 +17,7 @@ Ts              = 1e-3;                    % must divide 1 ms, e.g. 1e-3, 5e-4, 
 %% Simulation case
 runMode         = "single";             % "single" or "variation"
 modelFun        = @(p) Simulate_Patu(Ts, expData, p, loadCase);
-param.valve_models  = "PVG32_asymmetricDB";
-param.cyl(1).bulk   = "Wylie";
+param.integrator.MaxStep = Ts;             % so adaptive solvers don't step over input changes
 
 switch runMode
     case "single"
@@ -33,6 +32,7 @@ switch runMode
 %       param.valve_models  = ["PVG32_asymmetricDB" "PVG32_nominal"];
 %       param.cyl(1).bulk   = ["Wylie" "Nykanen" "Ruan"];
         param.cyl(1).alphaB = [1 5 15 30 38 50]/100;
+%       param.integrator.solver = ["RK4" "ode45" "ode23" "ode78" "ode89" "ode113" "ode15s" "ode23s" "ode23t" "ode23tb"];
 
         [simData, modelNames, simTime] = ParameterVariation(modelFun, param, ...
                                                             useParallel=true, numWorkers=6);

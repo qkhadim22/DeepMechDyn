@@ -2,11 +2,18 @@ function [param] = Get_hydraulics_Patu(BeCase, loadCase)
 % Hydraulic parameters of the PATU crane.
 % BeCase:   "Standard" or "Identified" (Table II), effective bulk modulus
 % loadCase: "95KG", "180KG" or "278KG", friction and valve neutral voltage
-if nargin < 1, BeCase   = "Standard"; end
-if nargin < 2, loadCase = "180KG";    end
+if nargin < 1
+    BeCase   = "Standard";
+end
+if nargin < 2
+    loadCase = "180KG";
+end
 
 %% Models (read by +hydraulicsLib)
-param.valve_models      = "PVG32_asymmetricDB";     % "PVG32_asymmetricDB", "PVG32_nominal", "PVG32_laminar", "DCV43"
+param.valve_models      = "PVG32_asymmetricDB";
+param.integrator.solver = "RK4";          % "RK4", "ode45", "ode23", "ode78", "ode89", "ode113",% "ode15s", "ode23s", "ode23t", "ode23tb"
+param.integrator.RelTol  = 1e-3;           % MATLAB solvers only
+param.integrator.AbsTol  = 1e-6;
 param.cyl(1).type       = 'double_acting';
 param.cyl(2).type       = 'double_acting';
 param.cyl(1).friction   = "BrownMcPhee";
