@@ -30,6 +30,8 @@ _backup*/
 # Large data, FE matrices and trained models
 # (too big for GitHub; share via a release or Zenodo instead)
 *.mat
+# Crane measurements (95, 180, 278 kg) are public
+!rigidMBD-PVG32/data/*.mat
 *.npz
 *.npy
 *.pkl
