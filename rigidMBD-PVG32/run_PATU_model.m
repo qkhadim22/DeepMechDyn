@@ -15,15 +15,13 @@ Ts              = 1e-3;                    % must divide 1 ms, e.g. 1e-3, 5e-4, 
 [param]         = Get_hydraulics_Patu(mode, loadCase);
 
 %% Simulation case
-runMode         = "single";                % "single" or "variation"
+runMode         = "single";             % "single" or "variation"
 modelFun        = @(p) Simulate_Patu(Ts, expData, p, loadCase);
+param.valve_models  = "PVG32_asymmetricDB";
+param.cyl(1).bulk   = "Wylie";
 
 switch runMode
     case "single"
-        param.valve_models  = "PVG32_asymmetricDB";
-        param.cyl(1).bulk   = "Wylie";
-%       param.cyl(1).alphaB = 38/100;
-
         modelName   = param.valve_models + "_" + param.cyl(1).bulk;
         simData            = containers.Map();
         simData(modelName) = modelFun(param);
@@ -31,14 +29,13 @@ switch runMode
         modelNames  = modelName;
         fprintf('%s: %.2f s\n', modelName, simTime);
 
-    case "variation"
-        variations = {"valve_models",   ["PVG32_asymmetricDB" "PVG32_nominal"];
-                      "cyl(1).bulk",    ["Wylie" "Nykanen" "Ruan"];
-%                     "cyl(1).alphaB",  [1 5 15 30 38 50]/100;
-                     };
+    case "variation"                       % fields with more than one value are varied
+%       param.valve_models  = ["PVG32_asymmetricDB" "PVG32_nominal"];
+%       param.cyl(1).bulk   = ["Wylie" "Nykanen" "Ruan"];
+        param.cyl(1).alphaB = [1 5 15 30 38 50]/100;
 
-        [simData, modelNames, simTime] = ParameterVariation(modelFun, param, variations, ...
-                                                            useParallel=true, numWorkers=4);
+        [simData, modelNames, simTime] = ParameterVariation(modelFun, param, ...
+                                                            useParallel=true, numWorkers=6);
         modelName   = modelNames(end);
 end
 %% Plotting 
@@ -46,7 +43,7 @@ visualization.func_plot(simData, modelNames, expData, figDir, mode);
 
 %% Animation (optional)
 animate         = false;                   % true: animate the last run
-dtAnim          = 50e-3;                   % time between frames [s], user defined
+dtAnim          = 5e-3;                   % time between frames [s], user defined
 if animate
     [bodies,joints,pos,param_bod,actuators] = Get_multibody_Patu(loadCase);
     [~, z_dep0, z2_0] = InitialState(expData, bodies, joints, pos, actuators, param, param_bod);
